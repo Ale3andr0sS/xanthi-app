@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useStore } from "@/store/useStore";
 import {
   Shield, Bell, Globe, Moon, Sun, LogOut, ChevronRight,
-  ClipboardList, Car, Star, User
+  ClipboardList, Car, Star
 } from "lucide-react";
 import { Logo } from "../shared/Logo";
 import { CityLabLogo } from "../shared/CityLabLogo";

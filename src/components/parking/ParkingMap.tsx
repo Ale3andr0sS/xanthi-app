@@ -6,7 +6,7 @@ import { useStore } from "@/store/useStore";
 import { ParkingSpot } from "@/data/parking";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatTime } from "@/lib/utils";
-import { MapPin, Navigation, X, Timer, Car, CheckCircle2 } from "lucide-react";
+import { MapPin, Navigation, X, Timer, Car } from "lucide-react";
 import { toast } from "sonner";
 
 const LeafletMap = dynamic(
