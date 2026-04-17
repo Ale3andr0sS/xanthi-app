@@ -12,6 +12,9 @@ import { ReportDetail } from "./reports/ReportDetail";
 import { NewReportForm } from "./reports/NewReportForm";
 import { ProfileView } from "./profile/ProfileView";
 import { AccessibilityView } from "./accessibility/AccessibilityView";
+import { TransitView } from "./transit/TransitView";
+import { EventsView } from "./events/EventsView";
+import { Car, Bus, ClipboardList, CalendarDays } from "lucide-react";
 
 const ParkingMap = dynamic(() => import("./parking/ParkingMap"), {
   ssr: false,
@@ -22,10 +25,39 @@ const ParkingMap = dynamic(() => import("./parking/ParkingMap"), {
   ),
 });
 
+function SubTabToggle({ options, active, onChange }: {
+  options: { id: string; label: string; icon: React.ReactNode }[];
+  active: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="flex mx-3 mt-1 mb-1 p-0.5 bg-muted rounded-xl">
+      {options.map((opt) => (
+        <button
+          key={opt.id}
+          onClick={() => onChange(opt.id)}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+            active === opt.id
+              ? "bg-card text-primary shadow-sm"
+              : "text-muted-foreground"
+          }`}
+        >
+          {opt.icon}
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function AppContent() {
   const activeTab = useStore((s) => s.activeTab);
   const selectedReport = useStore((s) => s.selectedReport);
   const showNewReportForm = useStore((s) => s.showNewReportForm);
+  const mobilityView = useStore((s) => s.mobilityView);
+  const setMobilityView = useStore((s) => s.setMobilityView);
+  const reportsView = useStore((s) => s.reportsView);
+  const setReportsView = useStore((s) => s.setReportsView);
 
   return (
     <AnimatePresence mode="wait">
@@ -36,9 +68,29 @@ function AppContent() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="h-full"
+          className="h-full flex flex-col"
         >
-          <ParkingMap />
+          <SubTabToggle
+            options={[
+              { id: "parking", label: "Στάθμευση", icon: <Car className="w-3.5 h-3.5" /> },
+              { id: "transit", label: "ΜΜΜ", icon: <Bus className="w-3.5 h-3.5" /> },
+            ]}
+            active={mobilityView}
+            onChange={(id) => setMobilityView(id as "parking" | "transit")}
+          />
+          <div className="flex-1 min-h-0">
+            <AnimatePresence mode="wait">
+              {mobilityView === "parking" ? (
+                <motion.div key="park" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="h-full">
+                  <ParkingMap />
+                </motion.div>
+              ) : (
+                <motion.div key="transit" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="h-full">
+                  <TransitView />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
       )}
 
@@ -49,17 +101,35 @@ function AppContent() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="h-full"
+          className="h-full flex flex-col"
         >
-          <AnimatePresence mode="wait">
-            {showNewReportForm ? (
-              <NewReportForm key="new" />
-            ) : selectedReport ? (
-              <ReportDetail key="detail" />
-            ) : (
-              <ReportsList key="list" />
-            )}
-          </AnimatePresence>
+          {!showNewReportForm && !selectedReport && (
+            <SubTabToggle
+              options={[
+                { id: "reports", label: "Αναφορές", icon: <ClipboardList className="w-3.5 h-3.5" /> },
+                { id: "events", label: "Εκδηλώσεις", icon: <CalendarDays className="w-3.5 h-3.5" /> },
+              ]}
+              active={reportsView}
+              onChange={(id) => setReportsView(id as "reports" | "events")}
+            />
+          )}
+          <div className="flex-1 min-h-0">
+            <AnimatePresence mode="wait">
+              {reportsView === "events" && !showNewReportForm && !selectedReport ? (
+                <motion.div key="events" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="h-full">
+                  <EventsView />
+                </motion.div>
+              ) : showNewReportForm ? (
+                <NewReportForm key="new" />
+              ) : selectedReport ? (
+                <ReportDetail key="detail" />
+              ) : (
+                <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="h-full">
+                  <ReportsList />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
       )}
 

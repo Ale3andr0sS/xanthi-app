@@ -4,15 +4,17 @@ import { useStore } from "@/store/useStore";
 import { Moon, Sun, Bell } from "lucide-react";
 import { Logo } from "./Logo";
 
-const titles: Record<string, string> = {
-  parking: "Στάθμευση",
-  reports: "Αναφορές",
-  accessibility: "Προσβασιμότητα",
-  profile: "Προφίλ",
-};
-
 export function AppHeader() {
   const activeTab = useStore((s) => s.activeTab);
+  const mobilityView = useStore((s) => s.mobilityView);
+  const reportsView = useStore((s) => s.reportsView);
+
+  const getTitle = () => {
+    if (activeTab === "parking") return mobilityView === "transit" ? "Μετακινήσεις" : "Στάθμευση";
+    if (activeTab === "reports") return reportsView === "events" ? "Εκδηλώσεις" : "Αναφορές";
+    if (activeTab === "accessibility") return "Προσβασιμότητα";
+    return "Προφίλ";
+  };
   const darkMode = useStore((s) => s.darkMode);
   const toggleDarkMode = useStore((s) => s.toggleDarkMode);
 
@@ -21,7 +23,7 @@ export function AppHeader() {
       <div className="flex items-center gap-2">
         <Logo size={24} />
         <h1 className="font-semibold text-sm text-foreground">
-          {titles[activeTab]}
+          {getTitle()}
         </h1>
       </div>
       <div className="flex items-center gap-2">

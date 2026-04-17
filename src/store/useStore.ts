@@ -31,6 +31,12 @@ interface AppState {
   showNewReportForm: boolean;
   setShowNewReportForm: (show: boolean) => void;
 
+  // Sub-tabs
+  mobilityView: "parking" | "transit";
+  setMobilityView: (view: AppState["mobilityView"]) => void;
+  reportsView: "reports" | "events";
+  setReportsView: (view: AppState["reportsView"]) => void;
+
   // Dark mode
   darkMode: boolean;
   toggleDarkMode: () => void;
@@ -108,6 +114,12 @@ export const useStore = create<AppState>((set, get) => ({
   setSelectedReport: (id) => set({ selectedReport: id }),
   showNewReportForm: false,
   setShowNewReportForm: (show) => set({ showNewReportForm: show }),
+
+  // Sub-tabs
+  mobilityView: "parking",
+  setMobilityView: (view) => set({ mobilityView: view }),
+  reportsView: "reports",
+  setReportsView: (view) => set({ reportsView: view }),
 
   // Dark mode
   darkMode: false,
