@@ -4,18 +4,46 @@ import { useEffect, useRef } from "react";
 import { AccessibilityPoint } from "@/data/accessibility";
 
 const statusConfig = {
-  functional: { label: "Λειτουργική", color: "#22c55e", bg: "#dcfce7", text: "#15803d" },
-  problematic: { label: "Προβληματική", color: "#eab308", bg: "#fef9c3", text: "#a16207" },
-  blocked: { label: "Κατειλημμένη", color: "#ef4444", bg: "#fee2e2", text: "#dc2626" },
+  functional: { label: "Λειτουργική", color: "#22c55e", textColor: "#15803d" },
+  problematic: { label: "Προβληματική", color: "#eab308", textColor: "#a16207" },
+  blocked: { label: "Κατειλημμένη", color: "#ef4444", textColor: "#dc2626" },
 };
 
-const getSymbol = (type: AccessibilityPoint["type"]) => {
-  switch (type) {
-    case "ramp": return "♿";
-    case "blind_guide": return "🦯";
-    case "disabled_parking": return "🅿️";
-  }
+const typeConfig: Record<AccessibilityPoint["type"], { emoji: string; label: string }> = {
+  ramp: { emoji: "♿", label: "Ράμπα" },
+  blind_guide: { emoji: "🦯", label: "Οδηγός Τυφλών" },
+  disabled_parking: { emoji: "🅿️", label: "Θέση ΑμεΑ" },
 };
+
+function pinIcon(L: any, emoji: string, bgColor: string) {
+  const html = `
+    <div style="display:flex;flex-direction:column;align-items:center;">
+      <div style="
+        width:36px;height:36px;
+        background:${bgColor};
+        border-radius:50%;
+        border:2.5px solid #fff;
+        box-shadow:0 3px 10px rgba(0,0,0,0.35);
+        display:flex;align-items:center;justify-content:center;
+        font-size:18px;line-height:1;
+      ">${emoji}</div>
+      <div style="
+        width:0;height:0;
+        border-left:7px solid transparent;
+        border-right:7px solid transparent;
+        border-top:10px solid ${bgColor};
+        margin-top:-1px;
+      "></div>
+    </div>`;
+
+  return L.divIcon({
+    html,
+    iconSize: [36, 46],
+    iconAnchor: [18, 46],
+    popupAnchor: [0, -46],
+    className: "",
+  });
+}
 
 interface Props {
   points: AccessibilityPoint[];
@@ -29,16 +57,13 @@ export default function LeafletAccessibilityMap({ points }: Props) {
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
 
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const L = require("leaflet");
 
-    delete (L.Icon.Default.prototype as any)._getIconUrl;
-    L.Icon.Default.mergeOptions({
-      iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
-      iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
-      shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
-    });
-
-    const map = L.map(mapRef.current, { zoomControl: false }).setView([41.1413, 24.8880], 16);
+    const map = L.map(mapRef.current, { zoomControl: false }).setView(
+      [41.1413, 24.888],
+      16
+    );
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/">OSM</a>',
     }).addTo(map);
@@ -52,6 +77,7 @@ export default function LeafletAccessibilityMap({ points }: Props) {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const L = require("leaflet");
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -61,24 +87,25 @@ export default function LeafletAccessibilityMap({ points }: Props) {
 
     points.forEach((point) => {
       const status = statusConfig[point.status];
-      const marker = L.circleMarker([point.lat, point.lng], {
-        radius: 10,
-        fillColor: status.color,
-        color: "white",
-        weight: 2,
-        fillOpacity: 0.9,
+      const type = typeConfig[point.type];
+
+      const marker = L.marker([point.lat, point.lng], {
+        icon: pinIcon(L, type.emoji, status.color),
       }).addTo(map);
 
-      marker.bindPopup(`
-        <div style="padding:12px;min-width:180px;font-family:Comfortaa,system-ui,sans-serif;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-            <span style="font-size:18px;">${getSymbol(point.type)}</span>
-            <h3 style="font-weight:600;font-size:12px;margin:0;">${point.name}</h3>
+      marker.bindPopup(
+        `<div style="font-family:system-ui;min-width:175px;padding:4px 0">
+          <div style="font-size:24px;text-align:center;margin-bottom:6px">${type.emoji}</div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:2px;text-align:center">${point.name}</div>
+          <div style="font-size:11px;color:#6b7280;margin-bottom:8px;text-align:center">${point.street}</div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px">
+            <span style="width:8px;height:8px;border-radius:50%;background:${status.color};display:inline-block"></span>
+            <span style="font-size:11px;font-weight:600;color:${status.textColor}">${status.label}</span>
           </div>
-          <p style="font-size:12px;color:#6b7280;margin:0 0 8px 0;">${point.street}</p>
-          <span style="font-size:10px;font-weight:500;padding:2px 8px;border-radius:9999px;background:${status.bg};color:${status.text};">${status.label}</span>
-        </div>
-      `);
+          <div style="font-size:10px;color:#9ca3af;margin-top:4px;text-align:center">${type.label}</div>
+        </div>`,
+        { maxWidth: 220 }
+      );
 
       markersRef.current.push(marker);
     });

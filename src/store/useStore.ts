@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { ParkingSpot, parkingSpots } from "@/data/parking";
 import { Report, mockReports } from "@/data/reports";
+import { EmergencyType } from "@/data/emergency";
 
 interface AppState {
   // Auth
@@ -10,7 +11,7 @@ interface AppState {
   hideSplash: () => void;
 
   // Navigation
-  activeTab: "parking" | "reports" | "accessibility" | "profile";
+  activeTab: "parking" | "reports" | "accessibility" | "profile" | "emergency" | "construction";
   setActiveTab: (tab: AppState["activeTab"]) => void;
 
   // Parking
@@ -40,6 +41,12 @@ interface AppState {
   // Dark mode
   darkMode: boolean;
   toggleDarkMode: () => void;
+
+  // Emergency / Panic
+  panicActive: boolean;
+  emergencyType: EmergencyType | null;
+  triggerPanic: (type: EmergencyType) => void;
+  dismissPanic: () => void;
 }
 
 export const useStore = create<AppState>((set, get) => ({
@@ -131,4 +138,10 @@ export const useStore = create<AppState>((set, get) => ({
       }
       return { darkMode: newDark };
     }),
+
+  // Emergency / Panic
+  panicActive: false,
+  emergencyType: null,
+  triggerPanic: (type) => set({ panicActive: true, emergencyType: type }),
+  dismissPanic: () => set({ panicActive: false, emergencyType: null }),
 }));

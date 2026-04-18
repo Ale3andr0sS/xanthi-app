@@ -12,8 +12,11 @@ import { ReportDetail } from "./reports/ReportDetail";
 import { NewReportForm } from "./reports/NewReportForm";
 import { ProfileView } from "./profile/ProfileView";
 import { AccessibilityView } from "./accessibility/AccessibilityView";
+import { ConstructionView } from "./construction/ConstructionView";
 import { TransitView } from "./transit/TransitView";
 import { EventsView } from "./events/EventsView";
+import { EmergencyView } from "./emergency/EmergencyView";
+import { EmergencyAlert } from "./emergency/EmergencyAlert";
 import { Car, Bus, ClipboardList, CalendarDays } from "lucide-react";
 
 const ParkingMap = dynamic(() => import("./parking/ParkingMap"), {
@@ -133,6 +136,19 @@ function AppContent() {
         </motion.div>
       )}
 
+      {activeTab === "construction" && (
+        <motion.div
+          key="construction"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className="h-full"
+        >
+          <ConstructionView />
+        </motion.div>
+      )}
+
       {activeTab === "accessibility" && (
         <motion.div
           key="accessibility"
@@ -158,6 +174,19 @@ function AppContent() {
           <ProfileView />
         </motion.div>
       )}
+
+      {activeTab === "emergency" && (
+        <motion.div
+          key="emergency"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          className="h-full"
+        >
+          <EmergencyView />
+        </motion.div>
+      )}
     </AnimatePresence>
   );
 }
@@ -169,6 +198,7 @@ export function AppShell() {
   return (
     <>
       <ToastProvider />
+      <EmergencyAlert />
       <SplashScreen />
       <LoginScreen />
       {isLoggedIn && !showSplash && (

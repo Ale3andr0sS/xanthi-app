@@ -428,7 +428,7 @@ export function ProfileView() {
             <CityLabLogo width={120} />
           </div>
           <p className="text-[10px] text-muted-foreground">
-            v2.0 · XCL 2026 3ο ΓΕΛ ΞΑΝΘΗΣ
+            v2.0 · XCL 2026 1ο ΓΕΛ, ΔΗΜ. Ω. Σ., 3ο ΓΕΛ, 4ο ΓΕΛ
           </p>
         </div>
       </motion.div>
