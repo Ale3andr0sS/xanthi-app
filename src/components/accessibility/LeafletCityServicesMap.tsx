@@ -212,9 +212,9 @@ export default function LeafletCityServicesMap({
     const { def, ev, bins } = layersRef.current;
     if (!map || !def || !ev || !bins) return;
 
-    showDefibrillators ? def.addTo(map) : map.removeLayer(def);
-    showEvCharging ? ev.addTo(map) : map.removeLayer(ev);
-    showBins ? bins.addTo(map) : map.removeLayer(bins);
+    if (showDefibrillators) def.addTo(map); else map.removeLayer(def);
+    if (showEvCharging) ev.addTo(map); else map.removeLayer(ev);
+    if (showBins) bins.addTo(map); else map.removeLayer(bins);
   }, [showDefibrillators, showEvCharging, showBins]);
 
   return <div ref={containerRef} className="w-full h-full" />;
